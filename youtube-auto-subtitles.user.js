@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube Auto Subtitles (TR for Turkish, EN for Others)
 // @namespace    https://github.com/taragay-mk/youtube-auto-subtitles
-// @version      2.6
-// @description  Shows Turkish subtitles for Turkish YouTube videos, and English subtitles (auto-translated if needed) for all other languages. Forces yellow subtitles and original audio (avoiding dubbed tracks). Press Alt+S to cycle TR / EN / Off.
+// @version      2.7
+// @description  Shows Turkish subtitles for Turkish YouTube videos, and English subtitles (auto-translated if needed) for all other languages. Forces yellow subtitles and original audio (avoiding dubbed tracks). Press Alt+C to cycle TR / EN / Off.
 // @author       taragay-mk
 // @match        https://www.youtube.com/*
 // @grant        none
@@ -472,7 +472,8 @@
 
   function onKeyDown(e) {
     if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.key.toLowerCase() !== 's') return;
+    const isCKey = e.code === 'KeyC' || (typeof e.key === 'string' && e.key.toLowerCase() === 'c');
+    if (!isCKey) return;
 
     const tag = (e.target?.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || e.target?.isContentEditable) {

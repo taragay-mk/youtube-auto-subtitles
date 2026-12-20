@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         YouTube Auto Subtitles (Configurable L1/L2)
 // @namespace    https://github.com/taragay-mk/youtube-auto-subtitles
-// @version      3.1
-// @description  Configurable YouTube auto-subtitles: pick your native language (L1) and fallback language (L2), with options to hide subtitles on L1 videos, force yellow subtitles, and stick to original audio (avoiding dubbed tracks). Alt+S cycles L1 / L2 / Off; Alt+Shift+S opens settings.
+// @version      3.2
+// @description  Configurable YouTube auto-subtitles: pick your native language (L1) and fallback language (L2), with options to hide subtitles on L1 videos, force yellow subtitles, and stick to original audio (avoiding dubbed tracks). Alt+C cycles L1 / L2 / Off; Alt+Shift+C opens settings.
 // @author       taragay-mk
 // @match        https://www.youtube.com/*
 // @grant        none
@@ -938,8 +938,8 @@
     }
 
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
-    const isSKey = e.code === 'KeyS' || (typeof e.key === 'string' && e.key.toLowerCase() === 's');
-    if (!isSKey) return;
+    const isCKey = e.code === 'KeyC' || (typeof e.key === 'string' && e.key.toLowerCase() === 'c');
+    if (!isCKey) return;
 
     if (isEditableTarget(e.target) || isEditableTarget(document.activeElement)) {
       return;
