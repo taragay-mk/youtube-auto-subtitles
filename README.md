@@ -6,6 +6,8 @@ A Violentmonkey/Tampermonkey userscript that automatically displays:
 
 ## Features
 - Detects original spoken language and ignores auto-dubbed audio/ASR tracks.
+- Forces **original audio** on every video load (switching away from dubbed / auto-dubbed audio tracks when available).
+- Forces **yellow subtitle color** (`#ffff00`) via both player `displaySettings` and CSS.
 - Prefers manual captions over auto-generated ones.
 - **`Alt + S`** keyboard shortcut to cycle **TR → EN → OFF** with an on-screen indicator.
 - Safely ignores keystrokes when typing in search bars or comment boxes.
@@ -14,5 +16,5 @@ A Violentmonkey/Tampermonkey userscript that automatically displays:
 ## Install
 1. Install [Violentmonkey](https://violentmonkey.github.io/).
 2. Choose one of the two variants:
-   - **Standard (TR / EN, `v2.5`):** [Install youtube-auto-subtitles.user.js](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles.user.js)
-   - **Configurable (L1 / L2, `v3.0`):** [Install youtube-auto-subtitles-configurable.user.js](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles-configurable.user.js) — defaults to `TR`/`EN`, press **`Alt + Shift + S`** inside the video player to pick your own **L1** (primary) and **L2** (fallback) languages (plus an option to hide subtitles on L1 videos).
+   - **Standard (TR / EN, `v2.6`):** [Install youtube-auto-subtitles.user.js](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles.user.js)
+   - **Configurable (L1 / L2, `v3.1`):** [Install youtube-auto-subtitles-configurable.user.js](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles-configurable.user.js) — defaults to `TR`/`EN` with yellow subtitles and forced original audio on; press **`Alt + Shift + S`** inside the video player to configure **L1**, **L2**, hiding subtitles on L1 videos, yellow subtitle color, and original audio forcing.
