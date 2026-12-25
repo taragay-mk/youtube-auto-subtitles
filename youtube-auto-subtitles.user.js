@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Auto Subtitles (TR for Turkish, EN for Others)
 // @namespace    https://github.com/taragay-mk/youtube-auto-subtitles
-// @version      2.7
+// @version      2.8
 // @description  Shows Turkish subtitles for Turkish YouTube videos, and English subtitles (auto-translated if needed) for all other languages. Forces yellow subtitles and original audio (avoiding dubbed tracks). Press Alt+C to cycle TR / EN / Off.
 // @author       taragay-mk
 // @match        https://www.youtube.com/*
@@ -27,8 +27,10 @@
 
   let handledVideoId = null;
   let audioCheckedVideoId = null;
+  let switchedAudioVideoId = null;
   let currentMode = null; // 'tr', 'en', or 'off'
   let retryTimer = null;
+  let subtitleReapplyTimer = null;
   let audioRecheckTimer = null;
   let toastTimer = null;
 
@@ -161,7 +163,18 @@
     return { score, isDubbed, joined };
   }
 
+  function getAudioTrackId(track) {
+    if (!track || typeof track !== 'object') return '';
+    if (typeof track.audioTrackId === 'string' && track.audioTrackId) return track.audioTrackId;
+    if (typeof track.id === 'string' && track.id) return track.id;
+    const strings = extractTrackStrings(track);
+    return strings.find((s) => /^[a-z]{2,3}(?:[-_][a-z0-9]+)?\.\d+$/i.test(s)) || '';
+  }
+
   function forceOriginalAudio(player, expectedVideoId) {
+    if (expectedVideoId && switchedAudioVideoId === expectedVideoId) {
+      return true;
+    }
     if (
       typeof player?.getAvailableAudioTracks !== 'function' ||
       typeof player?.setAudioTrack !== 'function'
@@ -196,20 +209,33 @@
     }
 
     try {
-      const active = typeof player.getAudioTrack === 'function' ? player.getAudioTrack() : null;
+      const active = player.getAudioTrack?.() ?? null;
       if (active === bestTrack) {
         audioCheckedVideoId = expectedVideoId;
         return true;
       }
       if (active) {
+        const activeId = getAudioTrackId(active);
+        const bestId = getAudioTrackId(bestTrack);
+        const activeStrings = extractTrackStrings(active);
         const activeInfo = scoreLiveAudioTrack(active, targetOriginalId);
-        if (!activeInfo.isDubbed && activeInfo.joined === bestInfo.joined) {
+        const activeMatchesTargetId =
+          Boolean(targetOriginalId) &&
+          (activeId === targetOriginalId ||
+            (!activeInfo.isDubbed && activeStrings.includes(targetOriginalId)));
+        const activeMatchesBestId = Boolean(activeId && bestId && activeId === bestId);
+        if (
+          activeMatchesTargetId ||
+          activeMatchesBestId ||
+          (!activeInfo.isDubbed && activeInfo.joined === bestInfo.joined)
+        ) {
           audioCheckedVideoId = expectedVideoId;
           return true;
         }
       }
-      player.setAudioTrack(bestTrack);
+      switchedAudioVideoId = expectedVideoId;
       audioCheckedVideoId = expectedVideoId;
+      player.setAudioTrack(bestTrack);
       console.log('[YT Auto Sub] Switched audio to original track:', bestInfo.joined);
       return true;
     } catch (err) {
@@ -362,6 +388,8 @@
 
   function applyMode(player, tracklist, mode, showFeedback = false) {
     if (mode === OFF) {
+      clearTimeout(subtitleReapplyTimer);
+      subtitleReapplyTimer = null;
       try {
         player.setOption('captions', 'track', {});
       } catch (_) {}
@@ -392,9 +420,13 @@
     }
 
     try {
+      const targetVideoId = getVideoId();
       player.setOption('captions', 'translationLanguage', {});
       player.setOption('captions', 'track', payload);
-      setTimeout(() => {
+      clearTimeout(subtitleReapplyTimer);
+      subtitleReapplyTimer = setTimeout(() => {
+        subtitleReapplyTimer = null;
+        if (getVideoId() !== targetVideoId) return;
         if (currentMode === mode) {
           player.setOption('captions', 'track', payload);
         }
@@ -496,20 +528,29 @@
     if (!videoId) {
       handledVideoId = null;
       audioCheckedVideoId = null;
+      switchedAudioVideoId = null;
       currentMode = null;
+      clearTimeout(retryTimer);
+      clearTimeout(subtitleReapplyTimer);
+      subtitleReapplyTimer = null;
       return;
     }
     if (videoId === handledVideoId) return;
 
     handledVideoId = null;
     audioCheckedVideoId = null;
+    if (videoId !== switchedAudioVideoId) {
+      switchedAudioVideoId = null;
+    }
     currentMode = null;
     clearTimeout(retryTimer);
+    clearTimeout(subtitleReapplyTimer);
+    subtitleReapplyTimer = null;
     applyYellowSubtitles(document.getElementById('movie_player'));
     retryTimer = setTimeout(() => applySubtitles(0), 600);
     // Re-check original audio slightly later in case YouTube switches after buffering.
     audioRecheckTimer = setTimeout(() => {
-      if (getVideoId() !== videoId) return;
+      if (getVideoId() !== videoId || switchedAudioVideoId === videoId) return;
       const player = document.getElementById('movie_player');
       if (player) forceOriginalAudio(player, videoId);
     }, 1500);
