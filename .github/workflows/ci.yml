@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  check-userscripts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check JavaScript syntax
+        run: |
+          shopt -s nullglob
+          files=(*.user.js)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No *.user.js files found."
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            echo "Checking syntax: $f"
+            node --check "$f"
+          done
+
+      - name: Validate UserScript metadata headers
+        run: |
+          node -e '
+            const fs = require("fs");
+            const files = fs.readdirSync(".").filter((f) => f.endsWith(".user.js"));
+            if (files.length === 0) {
+              console.error("No *.user.js files found.");
+              process.exit(1);
+            }
+            const required = ["@name", "@version", "@match"];
+            let failed = false;
+            for (const f of files) {
+              const content = fs.readFileSync(f, "utf8");
+              const start = content.indexOf("// ==UserScript==");
+              const end = content.indexOf("// ==/UserScript==");
+              if (start === -1 || end === -1 || end <= start) {
+                console.error(`FAIL ${f}: missing ==UserScript== / ==/UserScript== block`);
+                failed = true;
+                continue;
+              }
+              const header = content.slice(start, end);
+              for (const tag of required) {
+                const re = new RegExp(`^//\\s*${tag}\\s+\\S+`, "m");
+                if (!re.test(header)) {
+                  console.error(`FAIL ${f}: missing metadata tag ${tag}`);
+                  failed = true;
+                }
+              }
+              console.log(`OK ${f}`);
+            }
+            if (failed) process.exit(1);
+          '
