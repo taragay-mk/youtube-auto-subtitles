@@ -23,6 +23,8 @@ Otomatik olarak şunları görüntüleyen bir Violentmonkey/Tampermonkey kullan�
    - **Standart (TR / EN, `v2.8`):** [youtube-auto-subtitles.user.js dosyasını kur](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles.user.js)
    - **Yapılandırılabilir (L1 / L2, `v3.3`):** [youtube-auto-subtitles-configurable.user.js dosyasını kur](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles-configurable.user.js) — varsayılan olarak sarı altyazılar ve zorunlu orijinal ses açık şekilde `TR`/`EN` gelir; **L1**, **L2**, L1 videolarında altyazıları gizleme, sarı altyazı rengi ve orijinal ses zorlama ayarlarını yapılandırmak için video oynatıcının içindeyken **`Alt + Shift + C`** tuşlarına basın.
 
+Değişiklik geçmişi için [CHANGELOG.md](CHANGELOG.md) dosyasına bakın.
+
 ---
 
 ## English
@@ -45,3 +47,5 @@ A Violentmonkey/Tampermonkey userscript that automatically displays:
 2. Choose one of the two variants:
    - **Standard (TR / EN, `v2.8`):** [Install youtube-auto-subtitles.user.js](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles.user.js)
    - **Configurable (L1 / L2, `v3.3`):** [Install youtube-auto-subtitles-configurable.user.js](https://raw.githubusercontent.com/taragay-mk/youtube-auto-subtitles/main/youtube-auto-subtitles-configurable.user.js) — defaults to `TR`/`EN` with yellow subtitles and forced original audio on; press **`Alt + Shift + C`** inside the video player to configure **L1**, **L2**, hiding subtitles on L1 videos, yellow subtitle color, and original audio forcing.
+
+See [CHANGELOG.md](CHANGELOG.md) for the release and fix history.
